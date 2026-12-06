@@ -1,8 +1,44 @@
-"nsis": {
-  "oneClick": false,
-  "allowToChangeInstallationDirectory": true,
-  "artifactName": "Colorwave-Setup-${version}.${ext}"
-},
-"portable": {
-  "artifactName": "Colorwave-Portable-${version}.${ext}"
+{
+  "name": "colorwave",
+  "productName": "Colorwave",
+  "version": "1.0.0",
+  "description": "See every hardware ID your PC exposes to games and anti-cheats in one dashboard.",
+  "main": "main.js",
+  "author": "you",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "dev.colorwave.app",
+    "productName": "Colorwave",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Colorwave-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Colorwave-Portable-${version}.${ext}"
+    }
+  }
 }
