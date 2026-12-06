@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Colorwave</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="rail">
+    <div class="brand">
+      <svg viewBox="0 0 64 24" class="wave" aria-hidden="true">
+        <path d="M2 12 C 10 0, 18 0, 26 12 S 42 24, 50 12 S 58 2, 62 8" fill="none" stroke="url(#g)" stroke-width="4" stroke-linecap="round"/>
+        <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="hsl(300 90% 70%)"/><stop offset=".5" stop-color="hsl(200 95% 65%)"/><stop offset="1" stop-color="hsl(150 85% 60%)"/></linearGradient></defs>
+      </svg>
+      <span>Colorwave</span>
+    </div>
+    <nav id="nav" aria-label="Hardware sections"></nav>
+    <div class="rail-foot">Read-only. Nothing leaves this PC.</div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div>
+        <h1 id="title">Reading your hardware…</h1>
+        <p id="sub" class="sub"></p>
+      </div>
+      <div class="actions">
+        <input id="search" type="search" placeholder="Filter fields" aria-label="Filter fields" />
+        <label class="toggle"><input id="hide" type="checkbox" /> Hide IDs</label>
+        <button id="refresh">Rescan</button>
+        <button id="export" class="primary">Export JSON</button>
+      </div>
+    </header>
+    <div id="banner" class="banner" hidden></div>
+    <div id="content"></div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
