@@ -22,7 +22,8 @@ drivers, and makes no network requests.
 
 ## Features
 
-- One scan, one dashboard, color-coded by section
+- One scan, one dashboard: dark card grid, frameless window, green/red/orange status values
+- Hover the info icon on any row for what that field means
 - Click any value to copy it
 - **Hide IDs** blurs serials and IDs so you can screenshot safely (hover to reveal)
 - Filter box searches every field

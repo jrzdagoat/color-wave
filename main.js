@@ -9,8 +9,9 @@ function createWindow() {
     height: 840,
     minWidth: 900,
     minHeight: 600,
-    backgroundColor: '#16143a',
+    backgroundColor: '#0b0d12',
     title: 'Colorwave',
+    frame: false,
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -39,6 +40,9 @@ ipcMain.handle('export', async (_e, json) => {
   fs.writeFileSync(filePath, String(json), 'utf8');
   return true;
 });
+
+ipcMain.on('win:min', (e) => BrowserWindow.fromWebContents(e.sender)?.minimize());
+ipcMain.on('win:close', (e) => BrowserWindow.fromWebContents(e.sender)?.close());
 
 ipcMain.handle('copy', (_e, text) => {
   clipboard.writeText(String(text));

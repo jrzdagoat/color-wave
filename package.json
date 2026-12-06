@@ -17,13 +17,28 @@
   "build": {
     "appId": "dev.colorwave.app",
     "productName": "Colorwave",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "preload.js", "src/**/*"],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*"
+    ],
     "win": {
-      "target": ["nsis", "portable"],
+      "target": [
+        "nsis",
+        "portable"
+      ],
       "requestedExecutionLevel": "asInvoker"
     },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
-    "artifactName": "Colorwave-${version}-${os}-${arch}.${ext}"
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Colorwave-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Colorwave-Portable-${version}.${ext}"
+    }
   }
 }
