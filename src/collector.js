@@ -1,6 +1,7 @@
 // Read-only hardware inventory. Uses built-in Windows PowerShell + WMI/CIM.
 // Nothing is written, changed, or sent anywhere.
 const { execFile } = require('child_process');
+const fs = require('fs');
 const { demoData } = require('./demo');
 
 const PS = String.raw`
@@ -93,16 +94,78 @@ $r.tpm = @{
 $r | ConvertTo-Json -Depth 6 -Compress
 `;
 
-function runPowerShell(script) {
+const COLLECTOR_VERSION = 'collector v3';
+
+function sysRoot() {
+  return process.env.SystemRoot || process.env.windir || 'C:\\Windows';
+}
+
+function powershellCandidates() {
+  const root = sysRoot();
+  return [
+    `${root}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`,
+    `${root}\\Sysnative\\WindowsPowerShell\\v1.0\\powershell.exe`,
+    `C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`,
+    'powershell.exe',
+    'pwsh.exe'
+  ].filter((p, i, a) => a.indexOf(p) === i);
+}
+
+function safeEnv() {
+  const root = sysRoot();
+  const extra = [`${root}\\System32`, root, `${root}\\System32\\WindowsPowerShell\\v1.0`];
+  const cur = process.env.PATH || process.env.Path || '';
+  return { ...process.env, PATH: [cur, ...extra].filter(Boolean).join(';') };
+}
+
+function runWith(exe, script) {
   return new Promise((resolve, reject) => {
     const enc = Buffer.from(script, 'utf16le').toString('base64');
     execFile(
-      'powershell.exe',
+      exe,
       ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', enc],
-      { maxBuffer: 16 * 1024 * 1024, windowsHide: true, timeout: 60000 },
-      (err, stdout, stderr) => (err ? reject(new Error(stderr || err.message)) : resolve(stdout))
+      {
+        maxBuffer: 16 * 1024 * 1024,
+        windowsHide: true,
+        timeout: 60000,
+        cwd: fs.existsSync(sysRoot()) ? sysRoot() : undefined, // a missing cwd also causes ENOENT
+        env: safeEnv()
+      },
+      (err, stdout, stderr) => (err ? reject(Object.assign(err, { stderr })) : resolve(stdout))
     );
   });
+}
+
+// Last resort: let cmd.exe find PowerShell itself.
+function runViaCmd(script) {
+  return new Promise((resolve, reject) => {
+    const enc = Buffer.from(script, 'utf16le').toString('base64');
+    const cmd = process.env.ComSpec || `${sysRoot()}\\System32\\cmd.exe`;
+    execFile(
+      cmd,
+      ['/d', '/s', '/c', `powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand ${enc}`],
+      { maxBuffer: 16 * 1024 * 1024, windowsHide: true, timeout: 60000, cwd: fs.existsSync(sysRoot()) ? sysRoot() : undefined, env: safeEnv() },
+      (err, stdout, stderr) => (err ? reject(Object.assign(err, { stderr })) : resolve(stdout))
+    );
+  });
+}
+
+async function runPowerShell(script) {
+  const log = [];
+  for (const exe of powershellCandidates()) {
+    try {
+      return await runWith(exe, script);
+    } catch (e) {
+      log.push(`${exe}: ${e.code || ''} ${(e.stderr || e.message || '').toString().trim().slice(0, 200)}`);
+      if (e.code !== 'ENOENT') throw new Error(`${COLLECTOR_VERSION}\n${log.join('\n')}`);
+    }
+  }
+  try {
+    return await runViaCmd(script);
+  } catch (e) {
+    log.push(`cmd.exe: ${e.code || ''} ${(e.stderr || e.message || '').toString().trim().slice(0, 200)}`);
+  }
+  throw new Error(`${COLLECTOR_VERSION}. PowerShell could not be started. Tried:\n${log.join('\n')}`);
 }
 
 const arr = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
